@@ -339,19 +339,39 @@ section.block h2{font-size:28px;letter-spacing:-.03em}
 .home-btn svg{width:20px;height:20px}
 .home-btn:hover{background:var(--brand-soft);border-color:#BFD6F2;color:var(--accent)}
 
+/* ═══ 대상별: 학교급 하위 선택 ═══ */
+.aud-bar{display:flex;align-items:center;gap:var(--s1) var(--s2);flex-wrap:wrap;margin-bottom:var(--s2)}
+.aud-bar .tabs{margin-bottom:0}
+.aud-lv{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding-left:var(--s2);border-left:1px solid var(--line)}
+.lvchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;color:var(--ink-2);box-shadow:0 1px 2px rgba(15,23,42,.05);transition:background .18s,color .18s,border-color .18s}
+.lvchip .n{min-width:20px;padding:0 6px;border-radius:999px;background:#EEF1F6;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.lvchip:hover{background:var(--brand-soft);border-color:#BFD6F2;color:var(--ink)}
+.lvchip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.lvchip[aria-pressed=true] .n{background:rgba(255,255,255,.22)}
+.card .lvtag{align-self:flex-start;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:2px;line-height:1.5}
+.lvtag.el{background:#FDEFE0;color:#B4630B}.lvtag.mid{background:#E3EEFC;color:#1559BE}.lvtag.high{background:#EFEBFB;color:#5A47C0}.lvtag.com{background:#EEF1F6;color:#454E66}
+@media (max-width:720px){.aud-lv{padding-left:0;border-left:0;width:100%}.aud-lv .lvchip{flex:1;justify-content:center;padding:7px 8px}}
+
 /* ═══ 목차: 펼치기·접기 ═══ */
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s2);flex-wrap:wrap}
 .sec-head .sub{margin-bottom:0}
 .toc-ctl{display:flex;gap:var(--s1);margin-left:auto}
 .toc{margin-top:var(--s2)}
-.titem .no{flex:none;min-width:28px;font-weight:800;color:var(--c,var(--brand));font-variant-numeric:tabular-nums}
-.titem .chev2{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--bg);color:var(--ink-2);font-size:12px;transition:transform .22s}
-.titem[aria-expanded=true] .chev2{transform:rotate(90deg);background:var(--ink);color:#fff}
+.titem{align-items:flex-start}
+.titem .no{flex:none;width:30px;font-weight:800;color:var(--c,var(--brand));font-variant-numeric:tabular-nums;line-height:1.6}
+.titem .t{line-height:1.6}
+.titem em{line-height:1.6;padding-top:1px}
+.titem .arrow,.titem .chev2{flex:none;margin-top:1px}
+.titem .chev2{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;color:var(--ink-3);transition:transform .22s,background .18s,color .18s}
+.titem.parent:hover .chev2{background:var(--bg);color:var(--ink)}
+.titem[aria-expanded=true] .chev2{transform:rotate(180deg);color:var(--ink)}
 .titem.parent{font-weight:700}
 .kids{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease}
 .kids.open{grid-template-rows:1fr}
 .kids>div{overflow:hidden}
-.part li .kids ul{padding-left:12px;border-left:2px solid var(--line);margin:2px 0 6px 20px}
+.part li .kids ul{padding-left:0;border-left:2px solid var(--line);margin:2px 0 6px 22px}
+.part li .kids .titem{padding-left:10px}
+.part li .kids .titem .no{width:34px;font-weight:700}
 
 /* ═══ 정리본 창 ═══ */
 .g-lead{font-size:16px;line-height:1.7;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r-inner);padding:12px var(--s2);margin:0 0 var(--s2)}
@@ -456,7 +476,10 @@ section.block h2{font-size:28px;letter-spacing:-.03em}
   <div class="wrap">
     <h2>대상별 바로가기</h2>
     <p class="sub">누구를 위한 내용인지 고르세요. 카드를 누르면 핵심 내용을 번호별로 정리해 보여 드리고, 원문 쪽도 바로 열 수 있습니다.</p>
-    <div class="tabs" role="tablist" aria-label="대상 선택" id="tabs"><span class="ind" aria-hidden="true"></span></div>
+    <div class="aud-bar">
+      <div class="tabs" role="tablist" aria-label="대상 선택" id="tabs"><span class="ind" aria-hidden="true"></span></div>
+      <div class="aud-lv" id="aud-lv" role="group" aria-label="학교급 선택"></div>
+    </div>
     <div class="cards" role="tabpanel" id="cards" tabindex="-1"></div>
   </div>
 </section>
@@ -1148,16 +1171,39 @@ tabNames.forEach((name,i)=>{
   tabsEl.appendChild(b);
 });
 function moveInd(){ const sel=tabsEl.querySelector("[aria-selected=true]"); if(!sel) return; ind.style.width=sel.offsetWidth+"px"; ind.style.transform=`translateX(${sel.offsetLeft}px)`; }
+/* 학교급 하위 선택(전체·초등·중학교·고등학교) — 공통 카드는 늘 함께 보임 */
+const AUD_LV=[{k:"all",t:"전체"},{k:"el",t:"초등"},{k:"mid",t:"중학교"},{k:"high",t:"고등학교"}];
+const LV_NAME={el:"초등",mid:"중학교",high:"고등학교",com:"공통"};
+const cardLv=c=>{ const k=[].concat(c.k)[0]||""; return /^(e-|g-e$)/.test(k)?"el":/^(m-|g-m$)/.test(k)?"mid":/^(h-|g-h$)/.test(k)?"high":"com"; };
+let curTab=0, audLv="all";
+function renderLv(){
+  const box=$("aud-lv"); box.innerHTML="";
+  const list=AUDIENCE[tabNames[curTab]];
+  for(const l of AUD_LV){
+    const n=l.k==="all"?list.length:list.filter(c=>cardLv(c)===l.k).length;
+    const b=document.createElement("button"); b.type="button"; b.className="lvchip"; b.setAttribute("aria-pressed",audLv===l.k);
+    b.innerHTML=`${l.t}${l.k!=="all"?`<span class="n">${n}</span>`:""}`;
+    b.onclick=()=>{ audLv=l.k; renderLv(); renderCards(); };
+    box.appendChild(b);
+  }
+}
+function renderCards(){
+  const box=$("cards"); box.innerHTML="";
+  const list=AUDIENCE[tabNames[curTab]].filter(c=>audLv==="all"||cardLv(c)===audLv||cardLv(c)==="com")
+    .sort((a,b)=>audLv==="all"?0:(cardLv(a)==="com")-(cardLv(b)==="com"));
+  list.forEach((c,idx)=>{
+    const lv=cardLv(c);
+    const b=document.createElement("button"); b.type="button"; b.className="card"; b.style.setProperty("--c",c.c);
+    b.innerHTML=`<span class="lvtag ${lv}">${LV_NAME[lv]}</span><b>${esc(c.t)}</b><span>${esc(c.d)}</span><small>번호별 정리 · 원문 ${rangeText(c.p,c.to)}</small><span class="arrow" aria-hidden="true">→</span>`;
+    b.onclick=()=>c.k?openGuide(c.k,c.t):openPage(c.p); box.appendChild(b);
+    if(!reduceMotion.matches) b.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:260,delay:idx*30,easing:"cubic-bezier(.3,.8,.3,1)",fill:"backwards"});
+  });
+}
 function selectTab(i){
   tabsEl.querySelectorAll("[role=tab]").forEach((b,j)=>{ b.setAttribute("aria-selected",i===j); b.tabIndex=i===j?0:-1; });
   $("cards").setAttribute("aria-labelledby",`tab-${i}`);
   moveInd();
-  const box=$("cards"); box.innerHTML="";
-  for(const c of AUDIENCE[tabNames[i]]){
-    const b=document.createElement("button"); b.type="button"; b.className="card"; b.style.setProperty("--c",c.c);
-    b.innerHTML=`<b>${esc(c.t)}</b><span>${esc(c.d)}</span><small>번호별 정리 · 원문 ${rangeText(c.p,c.to)}</small><span class="arrow" aria-hidden="true">→</span>`;
-    b.onclick=()=>c.k?openGuide(c.k,c.t):openPage(c.p); box.appendChild(b);
-  }
+  curTab=i; renderLv(); renderCards();
 }
 selectTab(0);
 addEventListener("resize",moveInd);
@@ -1178,7 +1224,7 @@ function tocList(items){
     if(it.items){
       const id=`kids-${++kidSeq}`;
       b.classList.add("parent"); b.setAttribute("aria-controls",id); b.setAttribute("aria-expanded","false");
-      b.innerHTML=`<span class="chev2" aria-hidden="true">▶</span>`+label;
+      b.innerHTML=label+`<span class="chev2" aria-hidden="true"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>`;
       b.title="눌러서 아래 항목 펼치기·접기";
       const kids=document.createElement("div"); kids.className="kids"; kids.id=id;
       const inner=document.createElement("div"); inner.appendChild(tocList(it.items)); kids.appendChild(inner);
