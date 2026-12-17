@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="b" cx="10%" cy="0%" r="60%"><stop offset="0" stop-color="#1C7DC4" stop-opacity=".75"/><stop offset="1" stop-color="#1C7DC4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g" cx="92%" cy="20%" r="50%"><stop offset="0" stop-color="#16A05A" stop-opacity=".6"/><stop offset="1" stop-color="#16A05A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="p" cx="50%" cy="120%" r="60%"><stop offset="0" stop-color="#6D5BD0" stop-opacity=".5"/><stop offset="1" stop-color="#6D5BD0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#F3F8FE"/>
+  <rect width="1200" height="630" fill="url(#b)"/><rect width="1200" height="630" fill="url(#g)"/><rect width="1200" height="630" fill="url(#p)"/>
+  <rect x="72" y="72" rx="26" width="300" height="52" fill="#FFFFFF" stroke="#D6E4F5"/>
+  <text x="222" y="106" text-anchor="middle" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="22" font-weight="700" fill="#155FA0">원묵중학교 원문 찾기</text>
+  <rect x="72" y="230" width="640" height="22" fill="#16A05A" fill-opacity=".28"/>
+  <text x="72" y="240" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="58" font-weight="800" fill="#0E1630">AI·에듀테크 가이드라인</text>
+  <text x="72" y="320" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="58" font-weight="800" fill="#0E1630">원문 찾기</text>
+  <text x="72" y="400" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="26" fill="#454E66">검색어 · 목차 · 쪽 번호로 84쪽 원문을 바로 찾아보세요</text>
+  <text x="72" y="540" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif" font-size="20" fill="#687089">서울특별시교육청 「AI·에듀테크 공교육 도입 및 활용 가이드라인 v1.0」</text>
+  <circle cx="1000" cy="250" r="110" fill="#1D6FE0"/>
+  <circle cx="985" cy="235" r="44" fill="none" stroke="#FFFFFF" stroke-width="14"/>
+  <line x1="1017" y1="267" x2="1055" y2="305" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
+  <text x="985" y="246" text-anchor="middle" font-family="Malgun Gothic, sans-serif" font-size="28" font-weight="800" fill="#FFFFFF">AI</text>
+</svg>
