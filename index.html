@@ -49,6 +49,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
+#audience,#toc,#faq{min-height:calc(100vh - 72px);box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--font-body);letter-spacing:-.01em;word-break:keep-all;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.pg,.card b,.mini b,.eyebrow,.tabs button{font-family:var(--font-title)}
 a{color:inherit}
@@ -397,6 +398,29 @@ section.block h2{font-size:28px;letter-spacing:-.03em}
 .marks .sep{width:1px;height:28px;background:var(--line)}
 .ai-mark{margin-left:0}
 @media (max-width:720px){.marks{margin-left:0}.gli li{font-size:15px}.toc-ctl{margin-left:0}}
+/* FAQ */
+.faq{display:flex;flex-direction:column;gap:10px;margin-top:var(--s2)}
+.fq{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-outer);box-shadow:var(--shadow-rest);transition:border-color .2s,box-shadow .2s}
+.fq[open]{border-color:#BFD6F2;box-shadow:var(--shadow-float)}
+.fq summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px var(--s2);cursor:pointer;font-weight:700;font-size:17px;line-height:1.5}
+.fq summary::-webkit-details-marker{display:none}
+.fq summary:hover .fq-q{color:var(--accent)}
+.fq .qmark{flex:none;display:grid;place-items:center;min-width:42px;height:30px;padding:0 8px;border-radius:999px;font-variant-numeric:tabular-nums;background:var(--brand-soft);color:var(--accent);font-weight:800;font-size:15px}
+.fq[open] .qmark{background:var(--accent);color:#fff}
+.fq .fq-q{flex:1;transition:color .15s}
+.fq .fq-cat{flex:none;font-size:12px;font-weight:700;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.fq .chev3{flex:none;width:12px;height:12px;color:var(--ink-2);transition:transform .25s}
+.fq[open] .chev3{transform:rotate(180deg)}
+.fq-a{padding:0 var(--s2) 18px calc(var(--s2) + 46px)}
+.fq-a ol{margin:0;padding:0;list-style:none;counter-reset:fa;display:flex;flex-direction:column;gap:8px}
+.fq-a li{counter-increment:fa;display:flex;gap:10px;line-height:1.7;color:var(--ink)}
+.fq-a li::before{content:counter(fa);flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:3px;border-radius:6px;background:var(--brand-soft);color:var(--accent);font-size:12.5px;font-weight:800}
+.fq-src{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.fq-src .pgbtn{cursor:pointer}
+.fq-src .pgbtn:hover{border-color:var(--accent);color:var(--accent)}
+.fq[open] .fq-a{animation:fqin .25s ease}
+@keyframes fqin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (max-width:640px){.fq .fq-cat{display:none}.fq-a{padding-left:var(--s2)}}
 </style>
 </head>
 <body>
@@ -415,6 +439,7 @@ section.block h2{font-size:28px;letter-spacing:-.03em}
       <a href="#search">원문 검색</a>
       <a href="#audience">대상별 바로가기</a>
       <a href="#toc">목차</a>
+      <a href="#faq">FAQ</a>
       <a href="guideline.pdf" target="_blank" rel="noopener">PDF 전체</a>
     </nav>
   </div>
@@ -498,6 +523,22 @@ section.block h2{font-size:28px;letter-spacing:-.03em}
     </div>
     <div class="toc" id="toc-list"></div>
     <p class="note">※ 별책 부록(학생용·교사용·학부모용 요약본, 가정통신문 양식, 사전 교육용 PPT 6종)은 본 PDF에 들어 있지 않고 가이드라인 7쪽의 ‘자료 폴더 QR’로 따로 제공됩니다.</p>
+  </div>
+</section>
+
+<section class="block" id="faq" data-here="자주 묻는 질문">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>자주 묻는 질문</h2>
+        <p class="sub">선생님들이 가장 많이 궁금해하실 내용을 원문 기준으로 정리했습니다. 질문을 누르면 답이 펼쳐집니다.</p>
+      </div>
+      <div class="toc-ctl">
+        <button class="btn" type="button" id="faq-open">전체 열기</button>
+        <button class="btn" type="button" id="faq-close">전체 접기</button>
+      </div>
+    </div>
+    <div class="faq" id="faq-list"></div>
   </div>
 </section>
 </main>
@@ -1262,6 +1303,107 @@ $("school-name").textContent=SCHOOL_NAME;
   if(h.startsWith("q=")) run(h.slice(2));
   else if(h.startsWith("p=")) openPage(+h.slice(2));
   else if(h.startsWith("g=")) openGuide(h.slice(2));
+})();
+
+/* ── 자주 묻는 질문 (원문 기준 정리) ───────────────── */
+const FAQ = [
+  {c:"연령", q:"학생이 ChatGPT 같은 생성형 AI를 직접 써도 되나요?", p:[31,33,30], a:[
+    "대부분의 범용 AI는 만 13~14세 미만의 이용을 제한합니다. 서비스별 약관의 연령 기준을 먼저 확인해야 합니다.",
+    "중학교는 만 14세 미만 학생의 직접 사용을 원칙적으로 제한합니다. 1학년(만 14세 미만)과 2학년(혼재)은 특히 우리 반 연령을 파악해야 합니다.",
+    "연령을 충족하면 범용 AI 또는 교육용 AI를 고를 수 있으며, 연령이 낮을수록 안전장치가 있는 교육용 AI를 우선합니다."]},
+  {c:"도입 절차", q:"새 에듀테크 도구를 쓰려면 학교운영위원회 심의를 꼭 받아야 하나요?", p:[28,29], a:[
+    "다음 중 하나라도 해당하면 학운위 심의가 필요한 ‘학습지원 소프트웨어’입니다. ① 학생 개인정보를 수집·이용·제공하는 경우 ② 교과 성취기준 관련 학습콘텐츠를 담고 교육과정 운영 지원을 목적으로 하는 경우",
+    "심의 대상이면 회의 7일 전까지 위원에게 안건 자료를 보내고, 학교 홈페이지에 일정과 안건을 공고합니다.",
+    "심의 대상이 아니면 심의 단계를 건너뛰고 도입 확정·동의 단계로 갑니다."]},
+  {c:"개인정보", q:"심의 대상이 아닌 도구도 개인정보 동의를 받아야 하나요?", p:[29,28], a:[
+    "네. 학생 개인정보가 조금이라도 입력·처리되면 심의 대상 여부와 상관없이 활용 전에 반드시 사전 동의(수집·이용 및 제3자 제공)를 받습니다.",
+    "학운위 심의 절차와 개인정보 동의 절차는 서로 별개입니다.",
+    "만 14세 미만 학생은 법정대리인(보호자)의 동의가 필요합니다. 동의서(가정통신문) 예시 양식은 별책 부록에 있습니다."]},
+  {c:"도입 절차", q:"도구가 선정 기준을 충족하는지 어떻게 확인하나요?", p:[28], a:[
+    "필수 기준은 「개인정보 보호법」 5가지입니다. ① 최소처리원칙 ② 안전조치 ③ 열람·정정·삭제·처리정지 절차 ④ 만 14세 미만 아동 보호 ⑤ 보호책임자·제3자 제공·위탁 정보",
+    "에듀집(edzip.kr)에서 공급자가 등록한 필수 기준 체크리스트와 증빙 자료를 볼 수 있습니다.",
+    "교육 목표 적합성, 교육적 효과성, 사용 환경 등 선택 기준은 학교 상황에 따라 판단합니다."]},
+  {c:"개인정보", q:"수업 자료나 업무 문서를 만들 때 AI에 학생 정보를 넣어도 되나요?", p:[72,75], a:[
+    "안 됩니다. 학생 이름·학번·성적·행동 특성·사진을 AI에 입력하지 않습니다. 개인정보보호법 위반이 될 수 있습니다.",
+    "행정 문서를 만들 때도 성명·전화번호 등 식별 정보는 절대 입력하지 않고 익명화해 처리합니다.",
+    "AI가 만든 문구는 참고만 하고, 공신력 있는 자료와 대조한 뒤 교사가 직접 수정해 씁니다."]},
+  {c:"평가", q:"수행평가·과제에서 학생의 AI 활용은 어떻게 안내하나요?", p:[56,74,79], a:[
+    "평가와 연계되면 AI 활용 목적·허용 범위·표기 기준을 학생과 학부모에게 미리 안내합니다.",
+    "중학교는 결과물만이 아니라 활용 과정(프롬프트)과 성찰 기록을 함께 내게 하고, 출처 표기와 채점 기준을 구체적으로 알려 줍니다.",
+    "고등학교는 활용 표기를 엄격히 하고 표절·저작권 등 학술 윤리를 철저히 적용합니다. 전면 대필·통째 복사는 금지입니다.",
+    "AI 접근성 차이가 결과물 격차로 이어지지 않도록 포용적인 과제를 냅니다."]},
+  {c:"위험", q:"AI가 틀린 내용을 그럴듯하게 말하면(할루시네이션) 어떻게 하나요?", p:[9,31], a:[
+    "할루시네이션은 사실이 아닌 정보를 진실처럼 제시하는 현상으로, 없는 출처·인물·사건을 지어내기도 합니다.",
+    "공식 자료·원문으로 교차 검증하고, 근거와 출처를 요청하는 프롬프트를 씁니다.",
+    "중요한 내용은 교사가 최종 확인하고, 학생에게는 AI 답변을 ‘검증의 대상’으로 보게 지도합니다."]},
+  {c:"위험", q:"수업 중 부적절한 콘텐츠가 나오면 어떻게 대응하나요?", p:[31,50], a:[
+    "즉시 중단 → 보고 → 기록 → 후속 지도 순서로 대응합니다.",
+    "예방을 위해 교육용 AI를 우선하고, 필터링 설정을 수업 전에 점검합니다.",
+    "수업 관리 도구로 학습 화면을 주기적으로 살피며 실시간 모니터링과 순회 지도를 합니다."]},
+  {c:"윤리", q:"학생이 AI 답을 그대로 베껴 내면 어떻게 지도하나요?", p:[31,66], a:[
+    "AI 답을 내가 쓴 것처럼 내면 표절(부정행위)임을 미리 알려 줍니다.",
+    "AI 활용 범위와 출처를 표기하게 하고, 참고문헌·인용 규칙을 지도합니다.",
+    "그대로 복사하지 말고 요약·재구성 중심으로, 나의 생각이 중심이 되게 합니다."]},
+  {c:"용어", q:"‘고영향 AI’는 무엇이고 학교와 어떤 관계가 있나요?", p:[9], a:[
+    "「AI 기본법」상 생명·안전·기본권에 중대한 영향을 주는 AI입니다.",
+    "학생 평가, 진로·진학 결정, 정서·행동 분석이 대표적인 예입니다.",
+    "이런 영역에서는 교사가 최종 판단에 반드시 개입해야 합니다(Human-in-the-loop)."]},
+  {c:"중학교", q:"중학교 선생님이 수업 전에 꼭 점검할 것은 무엇인가요?", p:[35,33], a:[
+    "우리 반 연령(만 14세 미만 혼재 여부)을 파악하고 서비스 약관상 문제가 없는지 확인합니다.",
+    "수업 전 과정이 아니라 ‘꼭 필요한 순간’에만 선별적으로 쓰도록 구성합니다.",
+    "AI 답변의 오류를 찾는 검증 활동을 수업에 넣습니다.",
+    "저작권·딥페이크 예방·사이버 예절 등 AI 윤리 교육을 미리 편성합니다."]},
+  {c:"자료", q:"동의서 양식, 사전 교육용 PPT 같은 별책 부록은 어디서 받나요?", p:[7], a:[
+    "별책 부록은 이 PDF에 들어 있지 않고, 가이드라인 7쪽의 ‘자료 폴더 QR’로 따로 내려받습니다.",
+    "학생용·교사용·학부모용 요약본, 개인정보 동의서(가정통신문) 예시 양식, 사전 교육용 PPT가 들어 있습니다."]}
+];
+(function renderFaq(){
+  const box=$("faq-list");
+  const chev='<svg class="chev3" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  box.innerHTML=FAQ.map((f,i)=>`<details class="fq"><summary><span class="qmark">Q${i+1}</span><span class="fq-q">${f.q}</span><span class="fq-cat">${f.c}</span>${chev}</summary><div class="fq-a"><ol>${f.a.map(x=>`<li>${x}</li>`).join("")}</ol><div class="fq-src">${f.p.map(n=>`<button class="pgbtn" type="button" data-p="${n}">원문 ${n}쪽</button>`).join("")}</div></div></details>`).join("");
+  box.addEventListener("click",e=>{const b=e.target.closest(".pgbtn"); if(b) openPage(+b.dataset.p);});
+  $("faq-open").onclick=()=>box.querySelectorAll("details").forEach(d=>d.open=true);
+  $("faq-close").onclick=()=>box.querySelectorAll("details").forEach(d=>d.open=false);
+})();
+
+/* ── 섹션 단위로 딱딱 멈추는 스크롤 (마우스 휠, 큰 화면) ── */
+(function sectionScroll(){
+  const mq=matchMedia("(min-width:768px) and (hover:hover) and (pointer:fine)");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+  const headH=()=>$("top").offsetHeight;
+  let lockUntil=0, lastLockedWheel=0;
+  function snaps(){
+    const h=headH(), max=document.documentElement.scrollHeight-innerHeight;
+    const arr=[...document.querySelectorAll("main>section")].filter(s=>!s.hidden&&s.offsetHeight>0)
+      .map(s=>Math.round(s.getBoundingClientRect().top+scrollY-h));
+    arr[0]=0; arr.push(max);
+    return [...new Set(arr.map(v=>Math.max(0,Math.min(max,v))))].sort((a,b)=>a-b);
+  }
+  function go(y){
+    lockUntil=performance.now()+(reduce.matches?150:700);
+    scrollTo({top:y,behavior:reduce.matches?"auto":"smooth"});
+  }
+  addEventListener("wheel",e=>{
+    if(!mq.matches||e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY) return;
+    if(document.querySelector("dialog[open]")) return;
+    const now=performance.now();
+    if(now<lockUntil||now-lastLockedWheel<140){ e.preventDefault(); lastLockedWheel=now; return; }
+    const s=snaps(), y=scrollY, vh=innerHeight, t=6;
+    let i=0; s.forEach((v,k)=>{ if(v<=y+t) i=k; });
+    const cur=s[i], next=s[i+1];
+    if(e.deltaY>0){
+      if(next===undefined) return;
+      if(y+vh < next-t) return;            /* 긴 구역은 안에서 자연스럽게 스크롤 */
+      e.preventDefault(); lastLockedWheel=now; go(next);
+    } else {
+      if(y>cur+t){
+        if(y-cur > vh*0.9) return;           /* 긴 구역 중간이면 그대로 */
+        e.preventDefault(); lastLockedWheel=now; go(cur);
+      } else if(i>0){
+        e.preventDefault(); lastLockedWheel=now; go(Math.max(s[i-1], cur-(vh-headH())));
+      }
+    }
+  },{passive:false});
 })();
 </script>
 </body>
