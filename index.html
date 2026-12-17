@@ -1368,7 +1368,7 @@ const FAQ = [
 
 /* ── 섹션 단위로 딱딱 멈추는 스크롤 (마우스 휠, 큰 화면) ── */
 (function sectionScroll(){
-  const mq=matchMedia("(min-width:768px) and (hover:hover) and (pointer:fine)");
+  const mq=matchMedia("(hover:hover) and (pointer:fine)");
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
   const headH=()=>$("top").offsetHeight;
   let lockUntil=0, lastLockedWheel=0;
